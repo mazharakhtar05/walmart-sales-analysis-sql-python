@@ -56,3 +56,10 @@ FROM (
 ) AS t
 WHERE rank = 1;
 
+-- calculate the total quantity of items sold per payment method. List payment_method and total_quantity.
+SELECT
+	payment_method,
+	SUM(quantity) as no_of_qty_sold
+FROM walmart
+GROUP BY payment_method;
+
