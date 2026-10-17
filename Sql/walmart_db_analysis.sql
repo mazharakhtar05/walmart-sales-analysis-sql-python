@@ -40,3 +40,19 @@ GROUP BY 1,2
 )
 WHERE RANK = 1 ;
 
+-- identify the busiest day for each branch onn the number of transaction
+SELECT *
+FROM (
+    SELECT
+        branch,
+        TRIM(TO_CHAR(date, 'Day')) AS day_name,
+        COUNT(*) AS no_of_transactions,
+        RANK() OVER(
+            PARTITION BY branch
+            ORDER BY COUNT(*) DESC
+        ) AS rank
+    FROM walmart
+    GROUP BY 1, 2
+) AS t
+WHERE rank = 1;
+
