@@ -24,3 +24,19 @@ SELECT
 FROM walmart
 GROUP BY payment_method;
 
+
+
+-- identify the highest-rateed category in each branch, displaying the branch, category, avg rating
+SELECT *
+FROM
+(	SELECT
+	branch,
+	category,
+	AVG(rating) as avg_rating,
+	RANK() OVER(PARTITION BY branch ORDER BY AVG(rating) DESC) as rank
+FROM walmart
+GROUP BY 1,2
+
+)
+WHERE RANK = 1 ;
+
