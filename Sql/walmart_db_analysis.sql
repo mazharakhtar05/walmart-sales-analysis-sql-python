@@ -63,3 +63,15 @@ SELECT
 FROM walmart
 GROUP BY payment_method;
 
+-- determine the avg,min,max rating of category for each city.
+--list the city,avg rating,min,rating,maximum rating
+
+SELECT
+	city,
+	category,
+	MIN(rating) as min_rating,
+	MAX(rating) as max_rating,
+	AVG(rating) as avg_rating
+FROM walmart
+GROUP BY 1,2;
+
