@@ -75,3 +75,15 @@ SELECT
 FROM walmart
 GROUP BY 1,2;
 
+-- calculate the total profit for each category by considering total profit as 
+--(unit price * quantity) list category and total_profit, ordered from highest to lowest profit
+
+
+SELECT 
+	category,
+	SUM(total_amount) as total_revenue,
+	SUM(total_amount * profit_margin) as profit
+	
+FROM walmart
+GROUP BY 1;
+
