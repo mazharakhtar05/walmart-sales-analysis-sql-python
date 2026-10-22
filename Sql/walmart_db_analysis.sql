@@ -87,3 +87,20 @@ SELECT
 FROM walmart
 GROUP BY 1;
 
+-- Determine the most common payment method for each branch
+--- Display branch and the preffered payment method
+WITH cte
+AS
+(
+	SELECT
+	branch,
+	payment_method,
+	COUNT(*) as total_transaction,
+	RANK() OVER (PARTITION BY branch ORDER BY COUNT(*) DESC) as rank
+FROM walmart
+GROUP BY 1,2
+)
+SELECT *
+FROM cte
+WHERE RANK = 1; 
+
