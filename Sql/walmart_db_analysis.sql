@@ -104,3 +104,19 @@ SELECT *
 FROM cte
 WHERE RANK = 1; 
 
+--categorize sales into 3 group morning,afternoon,evening
+-- find out each of the shift and number of invoice
+
+SELECT
+	branch,
+	
+CASE 
+	WHEN EXTRACT (HOUR FROM(time::time)) < 12 THEN 'MORNING'
+	WHEN EXTRACT (HOUR FROM(time::time)) BETWEEN 12 AND 17 THEN 'AFTERNOON'
+	ELSE 'EVENING'
+END day_time,
+COUNT(*)
+FROM walmart
+GROUP BY 1,2
+ORDER BY 1,3 DESC;
+
