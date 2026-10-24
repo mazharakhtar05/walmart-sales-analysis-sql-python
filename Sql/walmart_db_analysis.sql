@@ -120,3 +120,49 @@ FROM walmart
 GROUP BY 1,2
 ORDER BY 1,3 DESC;
 
+
+--identify 5 branch with highest decrese ratio in
+-- revenue compare to last year (current year 2023 and last year 2022)
+
+-- rdr = last_rev - curr_revenue / ls_rev *100
+SELECT
+EXTRACT(YEAR FROM date) as formatted_date
+FROM walmart
+
+--2022 sale
+WITH revenue_2022
+AS
+(
+	SELECT 
+	branch,
+	SUM(total_amount) as revenue
+	FROM walmart
+	WHERE EXTRACT(YEAR FROM date) = 2022
+	GROUP BY 1
+),
+
+revenue_2023
+AS
+(
+	SELECT 
+	branch,
+	SUM(total_amount) as revenue
+	FROM walmart
+	WHERE EXTRACT(YEAR FROM date) = 2023
+	GROUP BY 1
+)
+
+SELECT 
+	ls.branch,
+	ls.revenue as last_year_revenue,
+	cs.revenue as curr_year_revenue,
+	ROUND((ls.revenue - cs.revenue)::numeric/ls.revenue::numeric * 100,2) AS revenue_desc_ratio
+FROM revenue_2022 as ls
+JOIN
+revenue_2023 as cs
+ON ls.branch = cs.branch
+WHERE 
+	ls.revenue > cs.revenue
+
+ORDER BY 4 DESC
+LIMIT 5;
