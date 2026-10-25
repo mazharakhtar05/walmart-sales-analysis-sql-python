@@ -390,3 +390,26 @@ ORDER BY revenue_decline_percentage DESC
 LIMIT 5;
 
 
+/*=============================================================================
+  11. KEY OBSERVATIONS FROM THE SUPPLIED CSV
+  These are dataset-level observations calculated from the supplied CSV file.
+  They are included as documentation, not as hard-coded SQL query results.
+
+  - The dataset contains 9,969 transaction rows across 100 branches and
+    98 cities, covering 2019 through 2023.
+  - Credit card is the most frequently used payment method in the supplied
+    data (4,256 transactions), followed by Ewallet (3,881) and Cash (1,832).
+  - Fashion accessories has the highest category revenue in the supplied
+    data (approximately 489,480.90), narrowly followed by Home and lifestyle
+    (approximately 489,250.06).
+  - Tuesday has the highest overall transaction count by weekday in the
+    supplied data (1,479 transactions). This is across all branches and years.
+  - Afternoon has the highest overall transaction count by shift
+    (4,636 transactions), followed by Evening (3,246) and Morning (2,087).
+  - WALM045 has the largest percentage revenue decline among branches
+    comparing 2022 with 2023 in the supplied data (approximately 62.62%).
+
+  Validate these observations by running the relevant queries against the
+  same loaded dataset. Results can differ if the database table is updated
+  or the import process changes.
+=============================================================================*/
