@@ -129,3 +129,99 @@ df['total_profit ($)'] = (
 
 *Profit calculations assume `profit_margin` is stored as a decimal fraction (for example, `0.20` means 20%).*
 
+## 4. City-wise sales and profit analysis
+
+```python
+city_analysis = df.groupby('City').agg(
+    total_sales_amount=('total_amount', 'sum'),
+    total_profit=('total_profit ($)', 'sum')
+).reset_index()
+
+city_analysis = city_analysis.sort_values(
+    by='total_sales_amount', ascending=False
+)
+
+city_analysis.head(10)
+```
+
+**Output – top 10 cities by sales amount:**
+
+| City        |   total_sales_amount |   total_profit |
+|:------------|---------------------:|---------------:|
+| Weslaco     |              46351.8 |       15296.1  |
+| Waxahachie  |              40703.3 |       13432.1  |
+| Plano       |              25688.3 |       12330.4  |
+| San Antonio |              24950.6 |       11456.7  |
+| Port Arthur |              24524.4 |        8093.04 |
+| Richardson  |              24460.6 |       11741.1  |
+| Rockwall    |              24077.7 |        7945.64 |
+| Round Rock  |              23327.3 |       11197.1  |
+| Schertz     |              23095.4 |        7621.49 |
+| San Marcos  |              22124.5 |        7301.09 |
+
+## 5. Category-wise sales, profit and quantity
+
+```python
+category_wise_analysis = df.groupby('category').agg(
+    total_sales_amount=('total_amount', 'sum'),
+    total_profit=('total_profit ($)', 'sum'),
+    total_quantity=('quantity', 'sum')
+).reset_index()
+
+category_wise_analysis = category_wise_analysis.sort_values(
+    by='total_quantity', ascending=False
+)
+category_wise_analysis.head(6)
+```
+
+**Output:**
+
+| category               |   total_sales_amount |   total_profit |   total_quantity |
+|:-----------------------|---------------------:|---------------:|-----------------:|
+| Fashion accessories    |             489481   |       192315   |             9653 |
+| Home and lifestyle     |             489250   |       192214   |             9610 |
+| Electronic accessories |              78175   |        30772.5 |             1494 |
+| Food and beverages     |              53471.3 |        21552.9 |              952 |
+| Sports and travel      |              52497.9 |        20613.8 |              920 |
+| Health and beauty      |              46851.2 |        18671.7 |              854 |
+
+## 6. Payment-method revenue analysis
+
+```python
+payment_analysis = df.groupby('payment_method')['total_amount'].sum().reset_index()
+payment_analysis = payment_analysis.sort_values(
+    by='total_amount', ascending=False
+)
+payment_analysis
+```
+
+**Output – total revenue by payment method:**
+
+| payment_method   |   total_revenue |
+|:-----------------|----------------:|
+| Credit card      |          488821 |
+| Ewallet          |          457316 |
+| Cash             |          263589 |
+
+## 7. Average customer rating by category
+
+```python
+high_rating_items = df.groupby('category')['rating'].mean().reset_index()
+high_rating_items = high_rating_items.sort_values(
+    by='rating', ascending=False
+)
+high_rating_items
+```
+
+**Output:**
+
+| category               |   average_rating |
+|:-----------------------|-----------------:|
+| Food and beverages     |            7.113 |
+| Health and beauty      |            7.003 |
+| Sports and travel      |            6.916 |
+| Electronic accessories |            5.912 |
+| Fashion accessories    |            5.782 |
+| Home and lifestyle     |            5.739 |
+
+---
