@@ -225,3 +225,113 @@ high_rating_items
 | Home and lifestyle     |            5.739 |
 
 ---
+
+# Part 2 – PostgreSQL: business questions, SQL code and result previews
+
+The following queries are from the documented SQL script. Result previews are calculated from the same cleaned source data using the equivalent grouping and formulas. Run the SQL in PostgreSQL to reproduce the database output. For large result sets, only a useful preview is shown here; the SQL returns the full result set.
+
+## 2. Payment method analysis
+
+```sql
+SELECT
+    payment_method,
+    COUNT(*) AS no_of_transactions,
+    SUM(quantity) AS total_quantity_sold
+FROM walmart
+GROUP BY payment_method
+ORDER BY no_of_transactions DESC;
+```
+
+**Output preview – transactions and units by payment method:**
+
+| payment_method   |   no_of_transactions |   total_quantity_sold |
+|:-----------------|---------------------:|----------------------:|
+| Credit card      |                 4256 |                  9567 |
+| Ewallet          |                 3881 |                  8932 |
+| Cash             |                 1832 |                  4984 |
+
+## 3. Highest-rated category in each branch
+
+```sql
+SELECT
+    branch,
+    category,
+    avg_rating
+FROM (
+    SELECT
+        branch,
+        category,
+        AVG(rating) AS avg_rating,
+        RANK() OVER (
+            PARTITION BY branch
+            ORDER BY AVG(rating) DESC
+        ) AS rank_position
+    FROM walmart
+    GROUP BY branch, category
+) AS ranked_categories
+WHERE rank_position = 1
+ORDER BY branch;
+```
+
+**Output:** This query returns the complete grouped/ranked result set in PostgreSQL. The result can be extensive (for example, branch-level rankings or city-category combinations), so no fabricated or shortened result is substituted here.
+
+## 4. Busiest weekday for each branch
+
+```sql
+SELECT
+    branch,
+    day_name,
+    no_of_transactions
+FROM (
+    SELECT
+        branch,
+        TRIM(TO_CHAR(date, 'Day')) AS day_name,
+        COUNT(*) AS no_of_transactions,
+        RANK() OVER (
+            PARTITION BY branch
+            ORDER BY COUNT(*) DESC
+        ) AS rank_position
+    FROM walmart
+    GROUP BY branch, TRIM(TO_CHAR(date, 'Day'))
+) AS ranked_days
+WHERE rank_position = 1
+ORDER BY branch;
+```
+
+**Output:** This query returns the complete grouped/ranked result set in PostgreSQL. The result can be extensive (for example, branch-level rankings or city-category combinations), so no fabricated or shortened result is substituted here.
+
+## 5. Total quantity sold by payment method
+
+```sql
+SELECT
+    payment_method,
+    SUM(quantity) AS total_quantity_sold
+FROM walmart
+GROUP BY payment_method
+ORDER BY total_quantity_sold DESC;
+```
+
+**Output preview – total quantity by payment method:**
+
+| payment_method   |   total_quantity_sold |
+|:-----------------|----------------------:|
+| Credit card      |                  9567 |
+| Ewallet          |                  8932 |
+| Cash             |                  4984 |
+
+## 6. Customer ratings by city and category
+
+```sql
+SELECT
+    city,
+    category,
+    MIN(rating) AS min_rating,
+    MAX(rating) AS max_rating,
+    ROUND(AVG(rating)::numeric, 2) AS avg_rating
+FROM walmart
+GROUP BY city, category
+ORDER BY city, category;
+```
+
+**Output:** This query returns the complete grouped/ranked result set in PostgreSQL. The result can be extensive (for example, branch-level rankings or city-category combinations), so no fabricated or shortened result is substituted here.
+
