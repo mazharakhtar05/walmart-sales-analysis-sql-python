@@ -335,3 +335,130 @@ ORDER BY city, category;
 
 **Output:** This query returns the complete grouped/ranked result set in PostgreSQL. The result can be extensive (for example, branch-level rankings or city-category combinations), so no fabricated or shortened result is substituted here.
 
+## 7. Revenue and estimated profit by category
+
+```sql
+SELECT
+    category,
+    SUM(total_amount) AS total_revenue,
+    ROUND(SUM(total_amount * profit_margin)::numeric, 2) AS estimated_profit
+FROM walmart
+GROUP BY category
+ORDER BY estimated_profit DESC;
+```
+
+**Output – revenue and estimated profit by category:**
+
+| category               |   total_revenue |   estimated_profit |
+|:-----------------------|----------------:|-------------------:|
+| Fashion accessories    |        489481   |           192315   |
+| Home and lifestyle     |        489250   |           192214   |
+| Electronic accessories |         78175   |            30772.5 |
+| Food and beverages     |         53471.3 |            21552.9 |
+| Sports and travel      |         52497.9 |            20613.8 |
+| Health and beauty      |         46851.2 |            18671.7 |
+
+## 8. Most common payment method in each branch
+
+```sql
+WITH payment_method_counts AS (
+    SELECT
+        branch,
+        payment_method,
+        COUNT(*) AS total_transactions,
+        RANK() OVER (
+            PARTITION BY branch
+            ORDER BY COUNT(*) DESC
+        ) AS rank_position
+    FROM walmart
+    GROUP BY branch, payment_method
+)
+SELECT
+    branch,
+    payment_method,
+    total_transactions
+FROM payment_method_counts
+WHERE rank_position = 1
+ORDER BY branch;
+```
+
+**Output:** This query returns the complete grouped/ranked result set in PostgreSQL. The result can be extensive (for example, branch-level rankings or city-category combinations), so no fabricated or shortened result is substituted here.
+
+## 9. Transaction distribution by sales shift
+
+```sql
+SELECT
+    branch,
+    CASE
+        WHEN EXTRACT(HOUR FROM time::time) < 12 THEN 'MORNING'
+        WHEN EXTRACT(HOUR FROM time::time) BETWEEN 12 AND 17 THEN 'AFTERNOON'
+        ELSE 'EVENING'
+    END AS sales_shift,
+    COUNT(*) AS no_of_transactions
+FROM walmart
+GROUP BY
+    branch,
+    CASE
+        WHEN EXTRACT(HOUR FROM time::time) < 12 THEN 'MORNING'
+        WHEN EXTRACT(HOUR FROM time::time) BETWEEN 12 AND 17 THEN 'AFTERNOON'
+        ELSE 'EVENING'
+    END
+ORDER BY branch, no_of_transactions DESC;
+```
+
+**Output – overall transaction count by shift (all branches combined):**
+
+| sales_shift   |   transactions |
+|:--------------|---------------:|
+| AFTERNOON     |           4636 |
+| EVENING       |           3246 |
+| MORNING       |           2087 |
+
+## 10. Top 5 branches by revenue decline (2022 vs 2023)
+
+```sql
+WITH revenue_2022 AS (
+    SELECT
+        branch,
+        SUM(total_amount) AS revenue
+    FROM walmart
+    WHERE EXTRACT(YEAR FROM date) = 2022
+    GROUP BY branch
+),
+revenue_2023 AS (
+    SELECT
+        branch,
+        SUM(total_amount) AS revenue
+    FROM walmart
+    WHERE EXTRACT(YEAR FROM date) = 2023
+    GROUP BY branch
+)
+SELECT
+    previous_year.branch,
+    previous_year.revenue AS revenue_2022,
+    current_year.revenue AS revenue_2023,
+    ROUND(
+        (
+            (previous_year.revenue - current_year.revenue)
+            / NULLIF(previous_year.revenue, 0)
+        )::numeric * 100,
+        2
+    ) AS revenue_decline_percentage
+FROM revenue_2022 AS previous_year
+INNER JOIN revenue_2023 AS current_year
+    ON previous_year.branch = current_year.branch
+WHERE previous_year.revenue > current_year.revenue
+ORDER BY revenue_decline_percentage DESC
+LIMIT 5;
+```
+
+**Output – top five branches with the largest revenue decline:**
+
+| branch   |   2022 |   2023 |   decline_pct |
+|:---------|-------:|-------:|--------------:|
+| WALM045  |   1731 |    647 |         62.62 |
+| WALM047  |   2581 |   1069 |         58.58 |
+| WALM098  |   2446 |   1030 |         57.89 |
+| WALM033  |   2099 |    931 |         55.65 |
+| WALM081  |   1723 |    850 |         50.67 |
+
