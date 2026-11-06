@@ -462,3 +462,54 @@ LIMIT 5;
 | WALM033  |   2099 |    931 |         55.65 |
 | WALM081  |   1723 |    850 |         50.67 |
 
+## SQL topics demonstrated
+
+- Aggregate functions: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`
+- Grouping and sorting: `GROUP BY`, `ORDER BY`
+- Date/time handling: `EXTRACT`, `TO_CHAR`, `TRIM`
+- Conditional classification: `CASE`
+- Window functions: `RANK() OVER`, `PARTITION BY`
+- Common Table Expressions: `WITH`
+- Joins, numeric casting, rounding and `NULLIF`
+
+## PostgreSQL data-type correction used during loading
+
+The existing database `time` column was a timestamp, while the DataFrame contained time-only values such as `13:08:00`. The column was converted to PostgreSQL `TIME`:
+
+```sql
+ALTER TABLE walmart
+ALTER COLUMN time TYPE TIME
+USING time::TIME;
+```
+
+## Python-to-PostgreSQL loading (safe example)
+
+```python
+import os
+from sqlalchemy import create_engine, URL
+
+# Keep credentials outside the notebook/source code (environment variables).
+connection_url = URL.create(
+    "postgresql+psycopg2",
+    username=os.environ.get("POSTGRES_USER", "postgres"),
+    password=os.environ.get("POSTGRES_PASSWORD", "YOUR_PASSWORD"),
+    host="localhost",
+    port=5432,
+    database="walmart_db"
+)
+engine = create_engine(connection_url)
+
+# Match the lowercase PostgreSQL column names
+df.columns = df.columns.str.lower()
+
+# Append records to the existing table
+df.to_sql(
+    name="walmart",
+    con=engine,
+    if_exists="append",
+    index=False
+)
+```
+
+**Important:** `append` adds rows and does not prevent duplicate imports. Re-running the cell may insert the same records again unless you clear the target table or implement duplicate handling. Use `replace` only when you intentionally want Pandas to drop and recreate the table.
+
