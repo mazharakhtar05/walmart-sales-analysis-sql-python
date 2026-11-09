@@ -513,3 +513,48 @@ df.to_sql(
 
 **Important:** `append` adds rows and does not prevent duplicate imports. Re-running the cell may insert the same records again unless you clear the target table or implement duplicate handling. Use `replace` only when you intentionally want Pandas to drop and recreate the table.
 
+## Key findings from the supplied dataset
+
+- The cleaned dataset contains **9,969 transactions** across **100 branches** and **98 cities**.
+- **Credit card** has the highest transaction count (4,256), followed by Ewallet (3,881) and Cash (1,832).
+- **Fashion accessories** has the highest revenue (489,480.90), narrowly ahead of Home and lifestyle (489,250.06).
+- **Afternoon** is the busiest overall sales shift with 4,636 transactions.
+- **WALM045** has the largest percentage revenue decline between 2022 and 2023 among branches with revenue in both years (62.62%).
+
+## Repository structure
+
+```text
+Walmart_Analysis/
+├── data/
+│   └── Walmart.csv                              # Raw Kaggle dataset (10,051 records)
+├── Sql/
+│   ├── walmart_db_analysis.sql                  # Development SQL queries
+│   └── walmart_sales_analysis_documented.sql    # Documented SQL analysis
+├── Walmart_Sales_Analysis.ipynb                 # Python cleaning and analysis notebook
+├── walmart_data_analysis.csv                    # Cleaned dataset (9,969 records)
+├── .env.example                                 # Database environment variable template
+├── .gitignore                                   # Git ignore rules
+├── requirements.txt                             # Python dependencies
+└── README.md                                    # Project documentation
+```
+
+## How to run
+
+1. Download the dataset from Kaggle and place `Walmart.csv` in the `data/` directory.
+2. Install dependencies: `pip install -r requirements.txt`.
+3. Configure your local PostgreSQL credentials by copying `.env.example` to `.env` or setting environment variables.
+4. Run the notebook cells for cleaning, feature engineering, and database loading.
+5. Create the PostgreSQL database `walmart_db` and load the cleaned data into a table named `walmart`.
+6. Run the SQL scripts in PostgreSQL / pgAdmin (`Sql/walmart_sales_analysis_documented.sql`).
+
+## Limitations and future improvements
+
+- Add visualisations or a dashboard in a future iteration; they are not part of the current project.
+- Add automated duplicate-safe database loading.
+- Add deeper time-based and branch-level comparisons.
+
+## Project files
+
+- `Walmart_Sales_Analysis.ipynb` – Python cleaning, feature engineering and tabular analysis.
+- `Sql/walmart_sales_analysis_documented.sql` – documented PostgreSQL queries.
+- `Sql/walmart_db_analysis.sql` – development SQL queries.
