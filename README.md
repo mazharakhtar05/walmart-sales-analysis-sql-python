@@ -558,3 +558,10 @@ Walmart_Analysis/
 - `Walmart_Sales_Analysis.ipynb` – Python cleaning, feature engineering and tabular analysis.
 - `Sql/walmart_sales_analysis_documented.sql` – documented PostgreSQL queries.
 - `Sql/walmart_db_analysis.sql` – development SQL queries.
+- `data/Walmart.csv` – source dataset (download separately from Kaggle).
+- `walmart_data_analysis.csv` – cleaned and feature-engineered dataset.
+
+## Author
+
+**Mazhar Akhtar Ansari**
+- GitHub: [@mazharakhtar05](https://github.com/mazharakhtar05)
